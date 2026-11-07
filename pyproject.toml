@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "claude-session-archive"
-version = "0.1.0"
+version = "0.7.0"
 description = "A local, read-only web viewer for your Claude Code session history."
 readme = "README.md"
 license = { text = "MIT" }

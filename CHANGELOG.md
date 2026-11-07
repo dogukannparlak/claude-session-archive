@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-07
+
+First public release. The unsigned macOS app is attached to the GitHub release.
+
 ### Added
 - ↻ refresh button for the open conversation and automatic refresh of it (`REFRESH_SECONDS`, default 5, `0` = off).
   Only the open conversation is refreshed, never the session list; scroll position and open cards are kept.
@@ -19,7 +23,7 @@ All notable changes are documented here. The format follows
 
 ## [0.1.0] - 2026-11-04
 
-First version (not published or tagged yet).
+First version (internal; never published as its own release).
 
 ### Added
 - Local, read-only web viewer for Claude Code transcripts (`~/.claude/projects/*/*.jsonl`).

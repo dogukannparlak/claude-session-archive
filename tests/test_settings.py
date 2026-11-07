@@ -142,3 +142,36 @@ class SettingsDisabledTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StartInTests(unittest.TestCase):
+    def test_start_in_values(self):
+        self.assertEqual(config.settings_from_values({}).start_in, "browser")
+        self.assertEqual(config.settings_from_values({"START_IN": "App"}).start_in, "app")
+        with self.assertRaises(config.ConfigError):
+            config.settings_from_values({"START_IN": "tab"})
+
+    def test_cli_opens_window_when_start_in_app(self):
+        from unittest import mock
+
+        from session_archive import cli
+        from session_archive.desktop import window
+
+        with isolated_cwd():
+            Path(".env").write_text("START_IN=app\n")
+            with mock.patch.object(window, "available", return_value=True), mock.patch.object(window, "run") as run:
+                cli.main([])
+        run.assert_called_once()
+
+    def test_cli_falls_back_to_browser_without_pywebview(self):
+        from unittest import mock
+
+        from session_archive import cli
+        from session_archive.desktop import window
+
+        with isolated_cwd():
+            Path(".env").write_text("START_IN=app\n")
+            with mock.patch.object(window, "available", return_value=False), \
+                    mock.patch.object(cli, "make_server", side_effect=RuntimeError("browser path")):
+                with self.assertRaises(RuntimeError):
+                    cli.main(["--projects-dir", tempfile.gettempdir()])

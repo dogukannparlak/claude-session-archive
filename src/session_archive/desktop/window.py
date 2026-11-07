@@ -18,6 +18,15 @@ INSTALL_HINT = (
 )
 
 
+def available():
+    """True if the optional ``pywebview`` package can be imported."""
+    try:
+        import webview  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
 def _import_webview():
     """Import pywebview lazily so the rest of the package never depends on it."""
     try:
@@ -38,9 +47,21 @@ def build_parser():
     return parser
 
 
+def run(settings, roots, width=1280, height=840, debug=False):
+    """Start the server and show the window until it is closed."""
+    webview = _import_webview()
+    handle = start_background(roots, idle_seconds=settings.idle_seconds, sources=settings.sources,
+                              settings_path=settings.settings_path)
+    try:
+        webview.create_window(TITLE, handle.url, width=width, height=height, min_size=(720, 480))
+        webview.start(debug=debug)
+    finally:
+        handle.stop()
+
+
 def main(argv=None):
     args = build_parser().parse_args(sys.argv[1:] if argv is None else list(argv))
-    webview = _import_webview()  # fail early with a hint, before starting anything
+    _import_webview()  # fail early with a hint, before reading anything
 
     try:
         settings = config.load_settings(args.env_file)
@@ -52,14 +73,7 @@ def main(argv=None):
         sys.exit("Transcripts directory not found: %s\nSet --projects-dir or CLAUDE_FOLDERS in .env." % missing[0])
     for warning in settings.warnings:
         print("Warning: %s" % warning, file=sys.stderr)
-
-    handle = start_background(roots, idle_seconds=settings.idle_seconds, sources=settings.sources,
-                              settings_path=settings.settings_path)
-    try:
-        webview.create_window(TITLE, handle.url, width=args.width, height=args.height, min_size=(720, 480))
-        webview.start(debug=args.debug)
-    finally:
-        handle.stop()
+    run(settings, roots, args.width, args.height, args.debug)
 
 
 if __name__ == "__main__":

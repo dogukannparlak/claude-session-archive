@@ -7,6 +7,7 @@ All notable changes are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- `START_IN=app` (and `--browser` to override): the `session-archive` command opens the desktop window.
 - Settings page (⚙): edit `.env` from the viewer; folders, icons and idle time apply live. Per-user settings
   file when there is no `./.env`.
 - Optional desktop window: `session-archive app` (extra `desktop`, `pywebview`).

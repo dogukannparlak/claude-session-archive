@@ -14,7 +14,8 @@ are separated by commas). Delete a line to get the default. [Türkçe](CONFIGURA
 | Setting | You write | Default | What it does |
 |---|---|---|---|
 | `PORT` | a number | `8765` | The viewer opens at `http://127.0.0.1:PORT` |
-| `OPEN_BROWSER` | `on` / `off` | `on` | Open the browser when it starts |
+| `START_IN` | `browser` / `app` | `browser` | Where the `session-archive` command shows the viewer. `app` opens the native window (needs `pip install ".[desktop]"`; falls back to the browser with a notice if it is missing) |
+| `OPEN_BROWSER` | `on` / `off` | `on` | Browser mode: open the browser when it starts |
 | `IDLE_MINUTES` | a number | `15` | Gaps longer than this do not count as work time |
 | `CLAUDE_FOLDERS` | folder(s) | `~/.claude/projects` | Where your Claude Code conversations are. Add a backup folder after a comma |
 | `BACKUP_FOLDER` | a folder | `~/Documents/claude-session-backup/projects` | Where `session-archive backup` puts its copies |

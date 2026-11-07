@@ -16,6 +16,11 @@ function field(f) {
     return `<label class="sf row"><input type="checkbox" id="${id}" data-key="${f.key}"${on ? ' checked' : ''}${dis}>` +
       `<div><span>${name}</span><small>${help}</small>${note}</div></label>`;
   }
+  if (f.kind === 'choice') {
+    const cur = f.value || f.default;
+    const opts = f.options.map((o) => `<option value="${esc(o)}"${o === cur ? ' selected' : ''}>${esc(t('set.' + f.key + '.' + o))}</option>`).join('');
+    return `<label class="sf"><span>${name}</span><small>${help}</small>${note}<select id="${id}" data-key="${f.key}"${dis}>${opts}</select></label>`;
+  }
   const type = f.kind === 'number' ? 'number' : 'text';
   const hint = esc(t('set.default', { d: f.default || '—' }));
   return `<label class="sf"><span>${name}</span><small>${help}</small>${note}` +

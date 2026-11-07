@@ -17,10 +17,11 @@ FIELDS = (
     ("SHOW_SDK", "switch", "icons"),
     ("FOLDER_ICONS", "text", "icons"),
     ("IDLE_MINUTES", "number", "time"),
+    ("START_IN", "choice", "browser"),
     ("PORT", "number", "browser"),
     ("OPEN_BROWSER", "switch", "browser"),
 )
-RESTART_KEYS = ("PORT", "OPEN_BROWSER")  # only read when the program starts
+RESTART_KEYS = ("PORT", "OPEN_BROWSER", "START_IN")  # only read when the program starts
 assert {f[0] for f in FIELDS} == set(config.KNOWN)
 
 
@@ -32,6 +33,7 @@ def _defaults(environ=None):
         "IDLE_MINUTES": str(config.DEFAULT_IDLE_MINUTES),
         "PORT": str(config.DEFAULT_PORT),
         "FOLDER_ICONS": "",
+        "START_IN": "browser",
         **{k: "on" for k, kind, _ in FIELDS if kind == "switch"},
     }
 
@@ -45,7 +47,8 @@ def describe(path, environ=None):
         "path": str(path),
         "exists": path.is_file(),
         "fields": [
-            {"key": k, "kind": kind, "group": group, "value": values.get(k, ""), "default": defaults[k], "env": k in forced}
+            {"key": k, "kind": kind, "group": group, "value": values.get(k, ""), "default": defaults[k], "env": k in forced,
+             **({"options": list(config.CHOICES[k])} if kind == "choice" else {})}
             for k, kind, group in FIELDS
         ],
     }

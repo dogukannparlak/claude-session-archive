@@ -39,8 +39,9 @@ SOURCE_SWITCHES = {
 }
 NUMBERS = ("PORT", "IDLE_MINUTES")
 SWITCHES = ("OPEN_BROWSER",) + tuple(SOURCE_SWITCHES)
+CHOICES = {"START_IN": ("browser", "app")}  # where the `session-archive` command shows the viewer
 PATHS = ("CLAUDE_FOLDERS", "BACKUP_FOLDER", "APP_INDEX_FOLDER", "FOLDER_ICONS")
-KNOWN = NUMBERS + SWITCHES + PATHS
+KNOWN = NUMBERS + SWITCHES + PATHS + tuple(CHOICES)
 
 TRUE_WORDS = ("on", "yes", "true", "1")
 FALSE_WORDS = ("off", "no", "false", "0")
@@ -113,6 +114,16 @@ def _switch(values, name, default=True):
     raise ConfigError("%s: write on or off (you wrote %r)" % (name, raw))
 
 
+def _choice(values, name, default):
+    raw = values.get(name)
+    if raw in (None, ""):
+        return default
+    word = raw.strip().lower()
+    if word not in CHOICES[name]:
+        raise ConfigError("%s: write one of %s (you wrote %r)" % (name, ", ".join(CHOICES[name]), raw))
+    return word
+
+
 def _list(raw):
     return [item.strip() for item in raw.split(",") if item.strip()] if raw else []
 
@@ -177,6 +188,7 @@ class Settings:
     port: int = DEFAULT_PORT
     projects_dirs: list = field(default_factory=list)  # empty = use default_projects
     open_browser: bool = True
+    start_in: str = "browser"  # "app": the plain command opens the desktop window instead of the browser
     idle_seconds: int = IDLE_SECONDS
     backup_dir: Path = None
     app_indexes: list = field(default_factory=list)  # empty = the built-in default
@@ -219,6 +231,7 @@ def settings_from_values(values, base=None, environ=None, env_file=None, setting
         port=_number(values, "PORT", DEFAULT_PORT, 0),
         projects_dirs=_paths(values, "CLAUDE_FOLDERS", base),
         open_browser=_switch(values, "OPEN_BROWSER"),
+        start_in=_choice(values, "START_IN", "browser"),
         idle_seconds=_number(values, "IDLE_MINUTES", DEFAULT_IDLE_MINUTES, 1) * 60,
         backup_dir=(_paths(values, "BACKUP_FOLDER", base) or [None])[0],
         app_indexes=_paths(values, "APP_INDEX_FOLDER", base),

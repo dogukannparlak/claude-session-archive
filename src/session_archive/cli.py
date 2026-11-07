@@ -67,6 +67,7 @@ def main(argv=None):
     parser.add_argument("--port", type=int, help="port to listen on (setting PORT; default: %d)" % config.DEFAULT_PORT)
     parser.add_argument("--projects-dir", action="append", help="transcript folder; repeat to also read a backup folder "
                         "(setting CLAUDE_FOLDERS; default: $CLAUDE_CONFIG_DIR/projects or ~/.claude/projects)")
+    parser.add_argument("--browser", action="store_true", help="open in the browser even if START_IN=app")
     parser.add_argument("--no-open", action="store_true", help="do not open the browser (setting OPEN_BROWSER=off)")
     parser.add_argument("--version", action="version", version="%(prog)s " + __version__)
     _add_env_file(parser)
@@ -78,11 +79,18 @@ def main(argv=None):
     if missing:
         sys.exit("Transcripts directory not found: %s\nSet --projects-dir or CLAUDE_FOLDERS in .env." % missing[0])
 
+    for warning in settings.warnings:
+        print("Warning: %s" % warning, file=sys.stderr)
+    if settings.start_in == "app" and not args.browser and not args.no_open:
+        from .desktop import window  # optional extra: imported only when asked for
+
+        if window.available():
+            return window.run(settings, roots)
+        print("START_IN=app, but the desktop window is not installed; opening the browser instead.\n%s" % window.INSTALL_HINT, file=sys.stderr)
+
     port = args.port if args.port is not None else settings.port
     if settings.env_file:
         print("Settings: %s" % settings.env_file)
-    for warning in settings.warnings:
-        print("Warning: %s" % warning, file=sys.stderr)
     server = make_server(SessionStore(roots, idle_seconds=settings.idle_seconds, sources=settings.sources), port,
                         settings.settings_path)
     url = "http://127.0.0.1:%d/" % server.server_address[1]

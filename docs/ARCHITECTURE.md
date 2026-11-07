@@ -32,7 +32,9 @@
 | `store.py` | Index of all sessions; caches parsed summaries and search text by mtime |
 | `server.py` | HTTP handler: Host check, CSP, static whitelist, JSON API |
 | `backup.py` | Copy-only backup of desktop-app sessions (selection by `entrypoint` and the app index) |
-| `cli.py` | `argparse` entry point (`serve` by default, `backup` subcommand) |
+| `cli.py` | `argparse` entry point (`serve` by default, `backup` and `app` subcommands) |
+| `service.py` | Runs the server in a background thread (used by the desktop window and tests) |
+| `desktop/window.py` | Optional native window (`pywebview`); see [DESKTOP.md](DESKTOP.md) |
 
 ### API
 

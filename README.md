@@ -110,6 +110,12 @@ Every setting, with examples: [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
 | `Esc` | Leave the search box |
 | `Ctrl/⌘ + B` | Hide / show the sidebar |
 
+## Desktop app (optional)
+
+`pip install ".[desktop]"` then `session-archive app` opens the viewer in its own window.
+`make dmg` builds a macOS `Session Archive.app` and `.dmg`. The core stays dependency-free;
+see [docs/DESKTOP.md](docs/DESKTOP.md).
+
 ## Protect sessions from automatic cleanup
 
 Claude Code deletes old transcripts on its own after a retention period (the `cleanupPeriodDays`

@@ -6,7 +6,10 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+- Optional desktop window: `session-archive app` (extra `desktop`, `pywebview`).
+- macOS `.app` / `.dmg` build via PyInstaller (`make app-build`, `make dmg`).
+- `service.py`: run the server in a background thread (shared by the window and tests).
 
 ## [0.1.0] - 2026-11-04
 

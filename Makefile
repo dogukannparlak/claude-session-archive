@@ -1,10 +1,22 @@
-.PHONY: run test lint demo clean
+.PHONY: run app app-build dmg icon test lint demo clean
 
 PY ?= python3
 export PYTHONPATH := src
 
 run:  ## start the viewer (opens the browser)
 	$(PY) -m session_archive
+
+app:  ## open the native window (needs: pip install ".[desktop]")
+	$(PY) -m session_archive app
+
+icon:  ## render the macOS app icon from favicon.svg (optional)
+	packaging/macos/make_icon.sh
+
+app-build:  ## build dist/"Session Archive.app" (macOS, PyInstaller in build/venv)
+	packaging/macos/build.sh
+
+dmg:  ## build the .app and wrap it in a .dmg
+	packaging/macos/build.sh dmg
 
 test:  ## run the unit tests (stdlib unittest, no dependencies)
 	$(PY) -m unittest discover -s tests -t . -v

@@ -1,4 +1,4 @@
-"""Command-line entry point: ``session-archive`` (viewer) and ``session-archive backup``.
+"""Command-line entry point: ``session-archive`` (viewer), ``backup`` and ``app`` (native window).
 
 Precedence for every option: command-line flag > environment variable > ``.env`` file > default
 (see ``config.py`` and ``.env.example`` for the setting names).
@@ -55,6 +55,10 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else list(argv)
     if argv and argv[0] == "backup":
         return _backup_main(argv[1:])
+    if argv and argv[0] == "app":
+        from .desktop import window  # optional extra: imported only when asked for
+
+        return window.main(argv[1:])
 
     parser = argparse.ArgumentParser(
         prog="session-archive",

@@ -20,8 +20,15 @@ classifiers = [
   "Topic :: Software Development",
 ]
 
+[project.optional-dependencies]
+desktop = ["pywebview>=5.0"]            # native window: `session-archive app`
+build = ["pywebview>=5.0", "pyinstaller>=6.0"]  # to produce the macOS .app / .dmg
+
 [project.scripts]
 session-archive = "session_archive.cli:main"
+
+[project.gui-scripts]
+session-archive-app = "session_archive.desktop.window:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

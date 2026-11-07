@@ -160,7 +160,7 @@ class StartInTests(unittest.TestCase):
         with isolated_cwd():
             Path(".env").write_text("START_IN=app\n")
             with mock.patch.object(window, "available", return_value=True), mock.patch.object(window, "run") as run:
-                cli.main([])
+                cli.main(["--projects-dir", tempfile.gettempdir()])  # an existing folder: CI has no ~/.claude/projects
         run.assert_called_once()
 
     def test_cli_falls_back_to_browser_without_pywebview(self):

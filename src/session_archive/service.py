@@ -27,11 +27,11 @@ class ServerHandle:
         self._server.server_close()
 
 
-def start_background(roots, port=0, idle_seconds=None, sources=None):
+def start_background(roots, port=0, idle_seconds=None, sources=None, settings_path=None):
     """Start the server on ``port`` (0 = any free port) and return a running ``ServerHandle``."""
     kwargs = {}
     if idle_seconds is not None:
         kwargs["idle_seconds"] = idle_seconds
     if sources is not None:
         kwargs["sources"] = sources
-    return ServerHandle(make_server(SessionStore(list(roots), **kwargs), port)).start()
+    return ServerHandle(make_server(SessionStore(list(roots), **kwargs), port, settings_path)).start()

@@ -9,6 +9,10 @@ In the file you write short names (``PORT=8765``). Real environment variables us
 a ``SESSION_ARCHIVE_`` prefix (``SESSION_ARCHIVE_PORT=8765``), so they never clash with other tools.
 """
 import os
+import re
+import shutil
+import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -178,6 +182,7 @@ class Settings:
     app_indexes: list = field(default_factory=list)  # empty = the built-in default
     sources: list = field(default_factory=default_rules)  # SourceRule list, `other` last
     env_file: Path = None  # the .env that was read, if any
+    settings_path: Path = None  # where the settings page saves (the .env in use, or the per-user file)
     warnings: list = field(default_factory=list)  # e.g. unknown names in the file
     default_projects: Path = None
 
@@ -186,25 +191,30 @@ class Settings:
         return self.projects_dirs or [self.default_projects]
 
 
-def load_settings(dotenv_path=None, environ=None):
-    """Build :class:`Settings` from ``.env`` (default: ``./.env`` if present) and the environment.
+def user_config_file(environ=None):
+    """Per-user settings file: used when there is no ``./.env`` (e.g. in the double-clicked desktop app).
 
-    Raises :class:`ConfigError` with a message that names the setting and says what to write.
+    ``~/Library/Application Support/Session Archive/.env`` on macOS, ``$XDG_CONFIG_HOME/session-archive/.env``
+    (default ``~/.config``) elsewhere. With an explicit ``environ`` (tests) only its ``HOME`` counts, and
+    ``None`` is returned when it has none, so a test never sees the real file.
     """
+    if environ is None:
+        home = Path.home()
+        environ = os.environ
+    elif environ.get("HOME"):
+        home = Path(environ["HOME"])
+    else:
+        return None
+    if sys.platform == "darwin":
+        return home / "Library" / "Application Support" / "Session Archive" / ".env"
+    return Path(environ.get("XDG_CONFIG_HOME") or home / ".config") / "session-archive" / ".env"
+
+
+def settings_from_values(values, base=None, environ=None, env_file=None, settings_path=None, warnings=()):
+    """Typed :class:`Settings` from ``{SHORT_NAME: text}``. Raises :class:`ConfigError`."""
     environ = os.environ if environ is None else environ
-    path = Path(dotenv_path) if dotenv_path is not None else Path(".env")
-    from_file = {_short(k): v for k, v in read_dotenv(path).items()}
-    base = path.resolve().parent if path.is_file() else None
-
-    warnings = ["%s: unknown setting %s (ignored)" % (path.name, k) for k in from_file if k not in KNOWN]
-    values = dict(from_file)
-    for key, value in environ.items():  # real environment: only the prefixed names, so PORT etc. never clash
-        if key.upper().startswith(PREFIX) and value != "" and _short(key) in KNOWN:
-            values[_short(key)] = value
-
     hidden = {key for name, key in SOURCE_SWITCHES.items() if not _switch(values, name)}
     sources = _folder_rules(values.get("FOLDER_ICONS"), base) + [r for r in default_rules() if r.key not in hidden]
-
     return Settings(
         port=_number(values, "PORT", DEFAULT_PORT, 0),
         projects_dirs=_paths(values, "CLAUDE_FOLDERS", base),
@@ -213,10 +223,112 @@ def load_settings(dotenv_path=None, environ=None):
         backup_dir=(_paths(values, "BACKUP_FOLDER", base) or [None])[0],
         app_indexes=_paths(values, "APP_INDEX_FOLDER", base),
         sources=sources,
-        env_file=path if path.is_file() else None,
-        warnings=warnings,
+        env_file=env_file,
+        settings_path=settings_path,
+        warnings=list(warnings),
         default_projects=default_projects_dir(environ),
     )
+
+
+def env_overrides(environ=None):
+    """Settings given by real ``SESSION_ARCHIVE_*`` environment variables: ``{SHORT_NAME: value}``."""
+    environ = os.environ if environ is None else environ
+    return {_short(k): v for k, v in environ.items() if k.upper().startswith(PREFIX) and v != "" and _short(k) in KNOWN}
+
+
+def load_settings(dotenv_path=None, environ=None):
+    """Build :class:`Settings` from a ``.env`` file and the environment.
+
+    The file is ``dotenv_path`` if given, else ``./.env`` if it exists, else the per-user file
+    (:func:`user_config_file`) if it exists. Raises :class:`ConfigError` with a message that names the
+    setting and says what to write.
+    """
+    explicit = dotenv_path is not None
+    if explicit:
+        path = Path(dotenv_path)
+    elif Path(".env").is_file():
+        path = Path(".env")
+    else:
+        user = user_config_file(environ)
+        path = user if user is not None and user.is_file() else Path(".env")
+    from_file = {_short(k): v for k, v in read_dotenv(path).items()}
+    base = path.resolve().parent if path.is_file() else None
+
+    warnings = ["%s: unknown setting %s (ignored)" % (path.name, k) for k in from_file if k not in KNOWN]
+    values = dict(from_file)
+    values.update(env_overrides(environ))  # only the prefixed names, so PORT etc. never clash
+
+    if explicit or path.is_file():
+        save_to = path
+    else:
+        save_to = user_config_file(environ) or path
+    return settings_from_values(values, base, environ, path if path.is_file() else None, save_to, warnings)
+
+
+# -- writing the file (used by the settings page) -------------------------------------------------
+LINE_RE = re.compile(r"\s*(?:export\s+)?([A-Za-z_]+)\s*=")
+
+
+def _dotenv_line(key, value):
+    if "\n" in value or "\r" in value:
+        raise ConfigError("%s: the value must be on one line" % key)
+    needs_quotes = value != value.strip() or " #" in value or value[:1] in "\"'" or value[-1:] in "\"'"
+    if not needs_quotes:
+        return "%s=%s" % (key, value)
+    if '"' not in value:
+        return '%s="%s"' % (key, value)
+    if "'" not in value:
+        return "%s='%s'" % (key, value)
+    raise ConfigError("%s: the value cannot contain both ' and \"" % key)
+
+
+def write_settings(path, updates):
+    """Change settings in the ``.env`` at ``path`` and keep everything else (comments, other lines).
+
+    ``updates`` is ``{SHORT_NAME: text}``; an empty text removes the line (back to the default). The new
+    values are checked first (:class:`ConfigError`, nothing written). An existing file is copied to
+    ``<name>.bak`` before it is replaced.
+    """
+    path = Path(path)
+    bad = [k for k in updates if k not in KNOWN]
+    if bad:
+        raise ConfigError("unknown setting: %s" % ", ".join(sorted(bad)))
+    merged = {_short(k): v for k, v in read_dotenv(path).items()}
+    for key, value in updates.items():
+        value = str(value).strip()
+        if value:
+            merged[key] = value
+        else:
+            merged.pop(key, None)
+    settings = settings_from_values(merged, path.resolve().parent)  # raises ConfigError
+    for folder in settings.projects_dirs:
+        if not folder.is_dir():
+            raise ConfigError("CLAUDE_FOLDERS: folder not found: %s" % folder)
+
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines() if path.is_file() else []
+    pending = {k: str(v).strip() for k, v in updates.items()}
+    done, out = set(), []
+    for line in lines:
+        m = LINE_RE.match(line)
+        key = _short(m.group(1)) if m else None
+        if key in pending:  # replace the first line of this setting, drop repeats
+            if pending[key] and key not in done:
+                out.append(_dotenv_line(key, pending[key]))
+                done.add(key)
+            continue
+        out.append(line)
+    out.extend(_dotenv_line(k, v) for k, v in pending.items() if v and k not in done)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_file():
+        shutil.copy2(path, path.with_name(path.name + ".bak"))
+    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=".env.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write("\n".join(out) + "\n")
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
 
 
 def projects_dir(override=None):

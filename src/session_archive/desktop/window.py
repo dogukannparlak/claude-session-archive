@@ -53,7 +53,8 @@ def main(argv=None):
     for warning in settings.warnings:
         print("Warning: %s" % warning, file=sys.stderr)
 
-    handle = start_background(roots, idle_seconds=settings.idle_seconds, sources=settings.sources)
+    handle = start_background(roots, idle_seconds=settings.idle_seconds, sources=settings.sources,
+                              settings_path=settings.settings_path)
     try:
         webview.create_window(TITLE, handle.url, width=args.width, height=args.height, min_size=(720, 480))
         webview.start(debug=args.debug)

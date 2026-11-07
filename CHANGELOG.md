@@ -7,6 +7,8 @@ All notable changes are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Settings page (⚙): edit `.env` from the viewer; folders, icons and idle time apply live. Per-user settings
+  file when there is no `./.env`.
 - Optional desktop window: `session-archive app` (extra `desktop`, `pywebview`).
 - macOS `.app` / `.dmg` build via PyInstaller (`make app-build`, `make dmg`).
 - `service.py`: run the server in a background thread (shared by the window and tests).

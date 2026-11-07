@@ -6,6 +6,8 @@ One small file: **`.env`**. Copy the example and change what you need. Nothing i
 cp .env.example .env
 ```
 
+You can also change everything from the **⚙ settings page** in the viewer (see below).
+
 Write values the easy way: `on` / `off`, a number, or a folder/file path (`~` works; several paths
 are separated by commas). Delete a line to get the default. [Türkçe](CONFIGURATION.tr.md)
 
@@ -61,3 +63,19 @@ Order of precedence: command line > environment > `.env` > default.
 
 A mistake in the file stops the start with a message that says which setting and what to write
 (`PORT: write a whole number...`). A name that does not exist only prints a warning.
+
+## Settings page and where the file lives
+
+The ⚙ button in the sidebar edits the settings file in place. Folders, source icons and the idle gap
+apply without a restart; `PORT` and `OPEN_BROWSER` are only read at start. Comments and unknown lines are
+kept, a changed file is first copied to `.env.bak`, and an invalid value is refused with a message
+(nothing is written). A setting forced by a `SESSION_ARCHIVE_*` environment variable is shown locked.
+
+Which file is read and written (first that applies):
+
+1. `--env-file PATH`
+2. `./.env` in the current folder
+3. the per-user file, created by the settings page when there is no `./.env`:
+   `~/Library/Application Support/Session Archive/.env` (macOS) or `~/.config/session-archive/.env`
+
+The desktop app has no useful current folder, so it uses the per-user file.

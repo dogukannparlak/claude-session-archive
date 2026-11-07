@@ -128,3 +128,24 @@ details.note pre{margin:4px 0}details.note pre code{max-height:320px;font-size:1
 .ico img{display:block}
 .src-terminal{color:var(--fg);opacity:.75}
 #ti .ico{margin-right:8px}
+/* settings dialog */
+.brand .btn[hidden]{display:none}
+#settings{width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--fg);overflow:hidden}
+#settings::backdrop{background:rgba(0,0,0,.4)}
+#sform{display:flex;flex-direction:column;max-height:calc(100vh - 48px);padding:18px 20px}
+#sform h2{margin:0 0 10px;font-size:17px}
+#sbody{overflow:auto;flex:1;padding-right:4px}
+#sbody h3{margin:16px 0 4px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.sf{display:block;margin:8px 0}
+.sf>span{display:block;font-size:13.5px;font-weight:600}
+.sf small{display:block;font-size:12px;color:var(--mut);margin-top:1px}
+.sf input[type=text],.sf input[type=number]{width:100%;margin-top:4px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--fg);font:inherit;font-size:13.5px}
+.sf input:focus{outline:none;border-color:var(--acc)}
+.sf.row{display:flex;gap:10px;align-items:flex-start}
+.sf.row input{margin-top:5px;flex:none}
+.sf .env{color:var(--acc)}
+.sfile{font-size:12px;color:var(--mut);margin:12px 0 4px;word-break:break-all}
+#smsg{min-height:1.4em;margin:4px 0;font-size:13px}
+#smsg.ok{color:var(--ok)}#smsg.err{color:var(--err)}
+.sbtn{display:flex;justify-content:flex-end;gap:8px}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#fff}

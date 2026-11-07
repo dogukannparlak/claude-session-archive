@@ -6,6 +6,7 @@ import { buildFolders, buildSources, draw, onSearch } from './list.js';
 import { route } from './chat.js';
 import { initPanel } from './panel.js';
 import { initTheme } from './theme.js';
+import { initSettings } from './settings.js';
 
 applyStatic();
 initTheme();
@@ -39,7 +40,8 @@ $('#srcf').onchange = draw;
 
 addEventListener('keydown', (e) => {
   const q = $('#q');
-  if (e.key === '/' && document.activeElement !== q) {
+  const typing = document.activeElement && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+  if (e.key === '/' && !typing) {
     e.preventDefault();
     document.body.classList.remove('chat');
     q.focus();
@@ -57,13 +59,20 @@ addEventListener('keydown', (e) => {
 });
 
 addEventListener('hashchange', route);
-Promise.all([
-  fetch('/api/config').then((r) => r.json()).catch(() => ({ sources: [] })), // icons fall back to "other"
-  fetch('/api/sessions').then((r) => r.json()),
-]).then(([config, sessions]) => {
-  S.config = config;
-  S.all = sessions;
-  buildFolders();
-  buildSources();
-  route();
-});
+
+// Fetch icons/config and the session list, then redraw. Also run after the settings are saved.
+function load() {
+  return Promise.all([
+    fetch('/api/config').then((r) => r.json()).catch(() => ({ sources: [] })), // icons fall back to "other"
+    fetch('/api/sessions').then((r) => r.json()),
+  ]).then(([config, sessions]) => {
+    S.config = config;
+    S.all = sessions;
+    buildFolders();
+    buildSources();
+    route();
+    return config;
+  });
+}
+
+load().then((config) => { if (config.settings) initSettings(load); });

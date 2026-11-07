@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/app.css">
 <aside id="side">
   <header>
-    <div class="brand"><span class="logo">✦</span><span data-i18n="app.title"></span><button class="btn" id="theme"></button><button class="btn" id="lang" data-i18n-title="tip.lang">TR/EN</button></div>
+    <div class="brand"><span class="logo">✦</span><span data-i18n="app.title"></span><button class="btn" id="theme"></button><button class="btn" id="lang" data-i18n-title="tip.lang">TR/EN</button><button class="btn" id="cfg" data-i18n-title="set.title" hidden>⚙</button></div>
     <input id="q" data-i18n-ph="search.ph" autocomplete="off">
     <select id="srcf"></select>
     <select id="fold"></select>
@@ -32,5 +32,14 @@
     </div>
   </div>
 </section>
+<dialog id="settings">
+  <form id="sform">
+    <h2 data-i18n="set.title"></h2>
+    <div id="sbody"></div>
+    <p class="sfile"><span data-i18n="set.file"></span> <code id="spath"></code></p>
+    <p id="smsg" role="status"></p>
+    <div class="sbtn"><button class="btn" id="sclose" type="button" data-i18n="set.close"></button><button class="btn go" id="ssave" type="submit" data-i18n="set.save"></button></div>
+  </form>
+</dialog>
 <script type="module" src="/js/main.js"></script>
 </html>

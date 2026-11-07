@@ -36,6 +36,5 @@ make dmg        # -> also dist/Session-Archive-<version>.dmg
 choose *Open*. (On your own Mac, the locally built app opens normally.) Signing needs an Apple
 Developer ID; add `--codesign-identity` to `build.sh` when you have one.
 
-The app reads `~/.claude/projects` by default. A `.env` is only read from the current folder, which
-for a double-clicked app is not useful; use real environment variables
-(`SESSION_ARCHIVE_CLAUDE_FOLDERS=...`) or pass `--env-file` when running `session-archive app`.
+The app reads `~/.claude/projects` by default. Use the **⚙ settings page** to change folders and icons; it saves
+to `~/Library/Application Support/Session Archive/.env` (see [CONFIGURATION.md](CONFIGURATION.md)).

@@ -116,6 +116,12 @@ Every setting, with examples: [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
 `make dmg` builds a macOS `Session Archive.app` and `.dmg`. The core stays dependency-free;
 see [docs/DESKTOP.md](docs/DESKTOP.md).
 
+## Settings page
+
+Click **⚙** in the sidebar. Folders, source icons and the idle gap apply immediately; the port and
+"open browser" apply at the next start. It edits the same `.env` the command line uses (comments are
+kept, the old file is saved as `.env.bak`). See [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+
 ## Protect sessions from automatic cleanup
 
 Claude Code deletes old transcripts on its own after a retention period (the `cleanupPeriodDays`
@@ -153,7 +159,9 @@ Run the backup regularly (before the retention window passes) or add it to a Cla
 ## Privacy and security
 
 Transcripts can contain code, secrets and personal data. The viewer is built to keep them local:
-loopback-only server, Host-header check against DNS rebinding, strict CSP, read-only API.
+loopback-only server, Host-header check against DNS rebinding, strict CSP, read-only access to
+transcripts. The only thing the viewer ever writes is its own settings file (from the ⚙ settings
+page), and that write is refused for any other origin.
 There is intentionally no option to listen on other interfaces. Read [SECURITY.md](SECURITY.md)
 before changing that, and never commit transcripts or screenshots of them.
 

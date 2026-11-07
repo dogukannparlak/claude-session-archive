@@ -33,6 +33,7 @@
 | `server.py` | HTTP handler: Host check, CSP, static whitelist, JSON API |
 | `backup.py` | Copy-only backup of desktop-app sessions (selection by `entrypoint` and the app index) |
 | `cli.py` | `argparse` entry point (`serve` by default, `backup` and `app` subcommands) |
+| `settings_api.py` | Form fields for the settings page, saving to the file and applying changes to a running store |
 | `service.py` | Runs the server in a background thread (used by the desktop window and tests) |
 | `desktop/window.py` | Optional native window (`pywebview`); see [DESKTOP.md](DESKTOP.md) |
 
@@ -61,7 +62,7 @@ sessions).
 The source list, labels and icons come from `/api/config`, not from the JavaScript.
 
 Plain ES modules, no bundler: `main.js` (wiring) → `list.js` (sidebar), `chat.js`
-(conversation), `panel.js` (resize/collapse), `markdown.js` (tiny renderer), `format.js`,
+(conversation), `panel.js` (resize/collapse), `settings.js` (settings dialog, built from `/api/settings`), `markdown.js` (tiny renderer), `format.js`,
 `i18n.js` (tr/en), `icons.js` (source icons; brand logos are files in `static/icons/`, see
 [NOTICE.md](../NOTICE.md)), `theme.js` (auto/light/dark button), `dom.js`, `state.js`.
 `theme-init.js` is a classic script in `<head>` that applies the saved theme before first paint.

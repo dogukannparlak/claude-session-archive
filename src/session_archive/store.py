@@ -24,6 +24,11 @@ class SessionStore:
         self._summary = {}  # path -> (mtime, summary dict)
         self._text = {}  # path -> (mtime, lower-cased human + assistant text)
 
+    def clear_cache(self):
+        """Forget parsed summaries (needed when folders, icons or the idle time change)."""
+        self._summary.clear()
+        self._text.clear()
+
     # -- lookup ---------------------------------------------------------
     def find(self, session_id):
         """Path of a session by id, or ``None``. The id is validated first."""

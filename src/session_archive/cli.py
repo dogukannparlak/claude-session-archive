@@ -83,7 +83,8 @@ def main(argv=None):
         print("Settings: %s" % settings.env_file)
     for warning in settings.warnings:
         print("Warning: %s" % warning, file=sys.stderr)
-    server = make_server(SessionStore(roots, idle_seconds=settings.idle_seconds, sources=settings.sources), port)
+    server = make_server(SessionStore(roots, idle_seconds=settings.idle_seconds, sources=settings.sources), port,
+                        settings.settings_path)
     url = "http://127.0.0.1:%d/" % server.server_address[1]
     print("Session Archive: %s  (reading %s, Ctrl+C to stop)" % (url, ", ".join(str(r) for r in roots)))
     if settings.open_browser and not args.no_open:

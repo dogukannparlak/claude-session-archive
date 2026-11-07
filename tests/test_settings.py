@@ -175,3 +175,23 @@ class StartInTests(unittest.TestCase):
                     mock.patch.object(cli, "make_server", side_effect=RuntimeError("browser path")):
                 with self.assertRaises(RuntimeError):
                     cli.main(["--projects-dir", tempfile.gettempdir()])
+
+
+class RefreshSettingTests(unittest.TestCase):
+    def test_refresh_seconds(self):
+        self.assertEqual(config.settings_from_values({}).refresh_seconds, 5)
+        self.assertEqual(config.settings_from_values({"REFRESH_SECONDS": "0"}).refresh_seconds, 0)
+        with self.assertRaises(config.ConfigError):
+            config.settings_from_values({"REFRESH_SECONDS": "-1"})
+
+    def test_config_api_tells_the_browser_and_applies_live(self):
+        from session_archive.server import public_config
+
+        self.assertEqual(public_config([], refresh=9)["refresh"], 9)
+        tmp = make_projects_dir()
+        self.addCleanup(tmp.cleanup)
+        store = SessionStore(Path(tmp.name))
+        from session_archive import settings_api
+
+        settings_api.apply_to(store, config.settings_from_values({"REFRESH_SECONDS": "12"}))
+        self.assertEqual(store.refresh_seconds, 12)

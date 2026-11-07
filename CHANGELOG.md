@@ -7,6 +7,9 @@ All notable changes are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- ↻ refresh button for the open conversation and automatic refresh of it (`REFRESH_SECONDS`, default 5, `0` = off).
+  Only the open conversation is refreshed, never the session list; scroll position and open cards are kept.
+- macOS app menu item "Settings… (⌘,)" in the desktop window.
 - `START_IN=app` (and `--browser` to override): the `session-archive` command opens the desktop window.
 - Settings page (⚙): edit `.env` from the viewer; folders, icons and idle time apply live. Per-user settings
   file when there is no `./.env`.

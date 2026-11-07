@@ -57,7 +57,7 @@ SECURITY_HEADERS = {
 MAX_BODY = 64 * 1024
 
 
-def public_config(rules, settings=False):
+def public_config(rules, settings=False, refresh=config_mod.DEFAULT_REFRESH_SECONDS):
     """What the frontend needs to draw sources: key, label and icon (never any paths)."""
     out = []
     for r in rules:
@@ -65,7 +65,7 @@ def public_config(rules, settings=False):
         if r.icon_file:
             icon = {"url": "/icons/user/%s%s" % (r.key, r.icon_file.suffix.lower())}
         out.append({"key": r.key, "label": r.label, "icon": icon})
-    return {"sources": out, "settings": settings}
+    return {"sources": out, "settings": settings, "refresh": refresh}
 
 
 def user_icon_routes(rules):
@@ -147,7 +147,7 @@ def make_handler(store, settings_path=None):
                 file, ctype = user_icons[url.path]
                 return self._send(200, file.read_bytes(), ctype)
             if url.path == "/api/config":
-                return self._json(public_config(current_rules(), bool(settings_path)))
+                return self._json(public_config(current_rules(), bool(settings_path), store.refresh_seconds))
             if url.path == "/api/settings" and settings_path:
                 return self._json(settings_api.describe(settings_path))
             if url.path == "/api/sessions":

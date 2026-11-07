@@ -150,3 +150,5 @@ details.note pre{margin:4px 0}details.note pre code{max-height:320px;font-size:1
 #smsg.ok{color:var(--ok)}#smsg.err{color:var(--err)}
 .sbtn{display:flex;justify-content:flex-end;gap:8px}
 .btn.go{background:var(--acc);border-color:var(--acc);color:#fff}
+#rf[hidden]{display:none}
+#rf.spin{opacity:.5}

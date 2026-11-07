@@ -16,8 +16,9 @@ class SessionStore:
     only new or changed sessions are re-parsed.
     """
 
-    def __init__(self, root, idle_seconds=config.IDLE_SECONDS, sources=None):
+    def __init__(self, root, idle_seconds=config.IDLE_SECONDS, sources=None, refresh_seconds=config.DEFAULT_REFRESH_SECONDS):
         self.idle_seconds = idle_seconds
+        self.refresh_seconds = refresh_seconds  # told to the browser; the server itself never polls
         self.sources = sources  # list of SourceRule; None = built-in defaults
         # One directory or a list (e.g. live transcripts + a backup folder).
         self.roots = list(root) if isinstance(root, (list, tuple)) else [root]

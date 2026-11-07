@@ -17,6 +17,7 @@ FIELDS = (
     ("SHOW_SDK", "switch", "icons"),
     ("FOLDER_ICONS", "text", "icons"),
     ("IDLE_MINUTES", "number", "time"),
+    ("REFRESH_SECONDS", "number", "time"),
     ("START_IN", "choice", "browser"),
     ("PORT", "number", "browser"),
     ("OPEN_BROWSER", "switch", "browser"),
@@ -31,6 +32,7 @@ def _defaults(environ=None):
         "BACKUP_FOLDER": str(backup.default_backup_dir()),
         "APP_INDEX_FOLDER": str(backup.default_app_index()),
         "IDLE_MINUTES": str(config.DEFAULT_IDLE_MINUTES),
+        "REFRESH_SECONDS": str(config.DEFAULT_REFRESH_SECONDS),
         "PORT": str(config.DEFAULT_PORT),
         "FOLDER_ICONS": "",
         "START_IN": "browser",
@@ -70,5 +72,6 @@ def apply_to(store, settings):
     """Switch a running ``SessionStore`` to new folders, icons and idle time (no restart needed)."""
     store.roots = list(settings.roots())
     store.idle_seconds = settings.idle_seconds
+    store.refresh_seconds = settings.refresh_seconds
     store.sources = settings.sources
     store.clear_cache()

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .. import __version__, config
 from ..service import start_background
+from . import menu
 
 TITLE = "Session Archive"
 INSTALL_HINT = (
@@ -51,10 +52,10 @@ def run(settings, roots, width=1280, height=840, debug=False):
     """Start the server and show the window until it is closed."""
     webview = _import_webview()
     handle = start_background(roots, idle_seconds=settings.idle_seconds, sources=settings.sources,
-                              settings_path=settings.settings_path)
+                              settings_path=settings.settings_path, refresh_seconds=settings.refresh_seconds)
     try:
-        webview.create_window(TITLE, handle.url, width=width, height=height, min_size=(720, 480))
-        webview.start(debug=debug)
+        window = webview.create_window(TITLE, handle.url, width=width, height=height, min_size=(720, 480))
+        webview.start(menu.install, window, debug=debug)
     finally:
         handle.stop()
 

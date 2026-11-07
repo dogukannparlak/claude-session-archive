@@ -17,6 +17,7 @@ are separated by commas). Delete a line to get the default. [Türkçe](CONFIGURA
 | `START_IN` | `browser` / `app` | `browser` | Where the `session-archive` command shows the viewer. `app` opens the native window (needs `pip install ".[desktop]"`; falls back to the browser with a notice if it is missing) |
 | `OPEN_BROWSER` | `on` / `off` | `on` | Browser mode: open the browser when it starts |
 | `IDLE_MINUTES` | a number | `15` | Gaps longer than this do not count as work time |
+| `REFRESH_SECONDS` | a number | `5` | The open conversation reloads itself this often (`0` = off). The session list is never refreshed automatically; the ↻ button refreshes the open conversation on demand |
 | `CLAUDE_FOLDERS` | folder(s) | `~/.claude/projects` | Where your Claude Code conversations are. Add a backup folder after a comma |
 | `BACKUP_FOLDER` | a folder | `~/Documents/claude-session-backup/projects` | Where `session-archive backup` puts its copies |
 | `APP_INDEX_FOLDER` | a folder | macOS location (built in) | The Claude desktop app's session list |

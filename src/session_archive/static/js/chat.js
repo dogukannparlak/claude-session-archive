@@ -67,23 +67,48 @@ function renderTurn(turn, results) {
   }
 }
 
-export async function view(id) {
-  S.cur = id;
-  document.body.classList.add('chat');
-  draw();
+let shown = '';  // signature of what is on screen, so an unchanged conversation is not redrawn
+
+// silent = a refresh of the open conversation: no "loading", keep the scroll position and open cards.
+export async function view(id, silent = false) {
+  if (!silent) {
+    S.cur = id;
+    document.body.classList.add('chat');
+    draw();
+    $('#chat').innerHTML = `<div class="empty">${t('loading')}</div>`;
+    shown = '';
+  }
   const chat = $('#chat');
-  chat.innerHTML = `<div class="empty">${t('loading')}</div>`;
-  const d = await (await fetch('/api/session/' + id)).json();
-  if (S.cur !== id) return; // user already opened another session
+  let d;
+  try {
+    d = await (await fetch('/api/session/' + id)).json();
+  } catch (e) { return; } // server briefly unavailable: try again next time
+  if (S.cur !== id || d.error) return; // user already opened another session
+
+  const sig = [d.n, d.last, d.size, d.messages.length].join(':');
+  if (silent && sig === shown) return;
+  shown = sig;
+
+  const scroller = $('#scroll');
+  const atBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80;
+  const top = scroller.scrollTop;
+  const open = (sel) => [...chat.querySelectorAll(sel)].map((el, i) => (el.open || el.classList.contains('open') ? i : -1)).filter((i) => i >= 0);
+  const was = silent ? { details: open('details'), bubbles: open('.bub') } : null;
 
   const results = {};
   for (const m of d.messages) for (const p of m.parts) if (p.k === 'result') results[p.tid] = p;
   chat.innerHTML = buildTurns(d.messages).map((turn) => renderTurn(turn, results)).join('')
     || `<div class="empty">${t('empty.session')}</div>`;
+  if (was) {
+    const reopen = (sel, indexes, fn) => { const els = chat.querySelectorAll(sel); indexes.forEach((i) => els[i] && fn(els[i])); };
+    reopen('details', was.details, (el) => { el.open = true; });
+    reopen('.bub', was.bubbles, (el) => { el.classList.add('open'); const b = el.querySelector('[data-more]'); if (b) b.textContent = t('less'); });
+  }
 
   const model = (d.messages.find((m) => m.model) || {}).model || '';
   const span = range(d) + ' (' + dur(d.last - d.first) + activeText(d).replace(' · ', ', ') + ')';
   $('#comp').hidden = false;
+  $('#rf').hidden = false;
   $('#ti').innerHTML = `<span class="ico" title="${esc(sourceLabel(d.source))}">${icon(d.source)}</span>${esc(d.title || t('untitled'))}`;
   $('#su').textContent = [d.cwd, model, span, t('messages', { n: d.n })].filter(Boolean).join(' · ');
   $('#dl').hidden = false;
@@ -91,7 +116,24 @@ export async function view(id) {
   $('#dl').download = id + '.json';
   S.curCmd = (d.cwd ? `cd "${d.cwd}" && ` : '') + `claude --resume ${id}`;
   $('#cmd').textContent = S.curCmd;
-  $('#scroll').scrollTo({ top: 1e9, behavior: 'instant' }); // like a chat: start at the bottom
+  // like a chat: first open starts at the bottom; a refresh follows new messages only if you were at the bottom
+  if (!silent || atBottom) scroller.scrollTo({ top: 1e9, behavior: 'instant' });
+  else scroller.scrollTo({ top, behavior: 'instant' });
+}
+
+// Refresh button and timer. Only the open conversation is ever refreshed, never the session list.
+let timer = null;
+export function initRefresh(seconds) {
+  clearInterval(timer);
+  $('#rf').onclick = async () => {
+    if (!S.cur) return;
+    $('#rf').classList.add('spin');
+    await view(S.cur, true);
+    $('#rf').classList.remove('spin');
+  };
+  if (seconds > 0) {
+    timer = setInterval(() => { if (S.cur && !document.hidden) view(S.cur, true); }, seconds * 1000);
+  }
 }
 
 export function route() {
@@ -102,6 +144,7 @@ export function route() {
   $('#ti').textContent = t('pick.title');
   $('#su').textContent = '';
   $('#dl').hidden = true;
+  $('#rf').hidden = true;
   $('#comp').hidden = true;
   draw();
 }

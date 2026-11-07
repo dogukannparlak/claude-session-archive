@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest import mock
 
 from session_archive import cli
-from session_archive.desktop import window
+from session_archive.desktop import menu, window
 from session_archive.service import start_background
 
 from .fixtures import make_projects_dir
@@ -46,6 +46,11 @@ class DesktopTests(unittest.TestCase):
         with mock.patch.object(window, "main") as run:
             cli.main(["app", "--debug"])
         run.assert_called_once_with(["--debug"])
+
+    def test_menu_label_follows_language(self):
+        self.assertEqual(menu.label("tr-TR"), "Ayarlar…")
+        self.assertEqual(menu.label("en-US"), "Settings…")
+        self.assertEqual(menu.label("de"), "Settings…")
 
 
 if __name__ == "__main__":

@@ -21,6 +21,8 @@ session-archive app --width 1400 --height 900 --debug
 The window starts the same loopback-only server on a random free port and closes it when you quit.
 Without `pywebview`, the command prints an install hint and exits; nothing else is affected.
 
+The macOS app menu (next to the Apple logo) has **Settings… (⌘,)**, which opens the settings page.
+
 ## 2. macOS `.app` and `.dmg`
 
 ```bash

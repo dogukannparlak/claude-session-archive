@@ -21,6 +21,7 @@ from .sources import BUILTIN_ICONS, ICON_FILE_TYPES, MAX_ICON_BYTES, SourceConfi
 PREFIX = "SESSION_ARCHIVE_"
 DEFAULT_PORT = 8765
 DEFAULT_IDLE_MINUTES = 15
+DEFAULT_REFRESH_SECONDS = 5  # auto-refresh of the open conversation; 0 = off
 IDLE_SECONDS = DEFAULT_IDLE_MINUTES * 60  # the default, for callers that need the plain number
 
 # Characters kept per tool input / tool result / message in the transcript API.
@@ -37,7 +38,7 @@ SOURCE_SWITCHES = {
     "SHOW_VSCODE": "vscode",
     "SHOW_SDK": "sdk",
 }
-NUMBERS = ("PORT", "IDLE_MINUTES")
+NUMBERS = ("PORT", "IDLE_MINUTES", "REFRESH_SECONDS")
 SWITCHES = ("OPEN_BROWSER",) + tuple(SOURCE_SWITCHES)
 CHOICES = {"START_IN": ("browser", "app")}  # where the `session-archive` command shows the viewer
 PATHS = ("CLAUDE_FOLDERS", "BACKUP_FOLDER", "APP_INDEX_FOLDER", "FOLDER_ICONS")
@@ -190,6 +191,7 @@ class Settings:
     open_browser: bool = True
     start_in: str = "browser"  # "app": the plain command opens the desktop window instead of the browser
     idle_seconds: int = IDLE_SECONDS
+    refresh_seconds: int = DEFAULT_REFRESH_SECONDS
     backup_dir: Path = None
     app_indexes: list = field(default_factory=list)  # empty = the built-in default
     sources: list = field(default_factory=default_rules)  # SourceRule list, `other` last
@@ -233,6 +235,7 @@ def settings_from_values(values, base=None, environ=None, env_file=None, setting
         open_browser=_switch(values, "OPEN_BROWSER"),
         start_in=_choice(values, "START_IN", "browser"),
         idle_seconds=_number(values, "IDLE_MINUTES", DEFAULT_IDLE_MINUTES, 1) * 60,
+        refresh_seconds=_number(values, "REFRESH_SECONDS", DEFAULT_REFRESH_SECONDS, 0),
         backup_dir=(_paths(values, "BACKUP_FOLDER", base) or [None])[0],
         app_indexes=_paths(values, "APP_INDEX_FOLDER", base),
         sources=sources,

@@ -3,7 +3,7 @@ import { $ } from './dom.js';
 import { S } from './state.js';
 import { applyStatic, t, toggleLang } from './i18n.js';
 import { buildFolders, buildSources, draw, onSearch } from './list.js';
-import { route } from './chat.js';
+import { initRefresh, route } from './chat.js';
 import { initPanel } from './panel.js';
 import { initTheme } from './theme.js';
 import { initSettings } from './settings.js';
@@ -68,6 +68,7 @@ function load() {
   ]).then(([config, sessions]) => {
     S.config = config;
     S.all = sessions;
+    initRefresh(config.refresh || 0);
     buildFolders();
     buildSources();
     route();

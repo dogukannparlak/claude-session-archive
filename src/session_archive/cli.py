@@ -91,7 +91,8 @@ def main(argv=None):
     port = args.port if args.port is not None else settings.port
     if settings.env_file:
         print("Settings: %s" % settings.env_file)
-    server = make_server(SessionStore(roots, idle_seconds=settings.idle_seconds, sources=settings.sources), port,
+    server = make_server(SessionStore(roots, idle_seconds=settings.idle_seconds, sources=settings.sources,
+                              refresh_seconds=settings.refresh_seconds), port,
                         settings.settings_path)
     url = "http://127.0.0.1:%d/" % server.server_address[1]
     print("Session Archive: %s  (reading %s, Ctrl+C to stop)" % (url, ", ".join(str(r) for r in roots)))

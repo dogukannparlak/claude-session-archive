@@ -110,6 +110,19 @@ Tüm ayarlar, örneklerle: [docs/CONFIGURATION.tr.md](docs/CONFIGURATION.tr.md).
 | `Esc` | Arama kutusundan çık |
 | `Ctrl/⌘ + B` | Kenar çubuğunu gizle / göster |
 
+## Masaüstü uygulaması (isteğe bağlı)
+
+`pip install ".[desktop]"` ardından `session-archive app`, görüntüleyiciyi kendi penceresinde açar.
+`make dmg` bir macOS `Session Archive.app` ve `.dmg` derler. Çekirdek bağımlılıksız kalır;
+bkz. [docs/DESKTOP.md](docs/DESKTOP.md).
+
+## Ayarlar sayfası
+
+Kenar çubuğundaki **⚙** simgesine tıklayın. Klasörler, kaynak ikonları ve boşluk süresi hemen uygulanır;
+port ve "tarayıcıyı aç" bir sonraki başlatmada geçerli olur. Komut satırının kullandığı `.env` dosyasını
+düzenler (yorumlar korunur, eski dosya `.env.bak` olarak saklanır). Bkz.
+[docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+
 ## Otomatik silinmeye karşı koruma
 
 Claude Code, eski kayıtları bir saklama süresinden sonra kendiliğinden siler (`cleanupPeriodDays`
@@ -147,8 +160,9 @@ yükseltmektir: her oturumu korur, bedeli disk alanıdır.
 ## Gizlilik ve güvenlik
 
 Kayıtlar kod, gizli anahtar ve kişisel veri içerebilir. Araç bunları yerelde tutmak için tasarlandı:
-yalnız loopback'e bağlanır, DNS rebinding'e karşı Host başlığını denetler, sıkı CSP uygular, API salt
-okunurdur. Başka arayüzlerde dinleme seçeneği bilerek yoktur. Bunu değiştirmeden önce
+yalnız loopback'e bağlanır, DNS rebinding'e karşı Host başlığını denetler, sıkı CSP uygular, kayıtlara
+yalnız okuma erişimi vardır. Görüntüleyicinin yazdığı tek şey kendi ayar dosyasıdır (⚙ ayarlar
+sayfasından) ve bu yazma başka kökenlerden gelirse reddedilir. Başka arayüzlerde dinleme seçeneği bilerek yoktur. Bunu değiştirmeden önce
 [SECURITY.md](SECURITY.md) dosyasını okuyun; kayıtları ya da ekran görüntülerini asla depoya
 eklemeyin.
 
